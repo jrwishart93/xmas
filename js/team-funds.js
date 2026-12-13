@@ -23,8 +23,10 @@ export const paymentNameMap = {
 export const paymentMemberMap = paymentNameMap;
 
 // Every incoming payment to the team Monzo account, newest first.
-// Monzo activity through 26 November 2026. Date-only entries have local IDs.
+// Monzo activity through 13 December 2026. Date-only entries have local IDs.
 export const rawPayments = [
+  { id: 'monzo-20261213-jw-2', paidAt: '2026-12-13', sourceName: 'WISHART JR', amount: 4 },
+  { id: 'monzo-20261213-jw-1', paidAt: '2026-12-13', sourceName: 'WISHART JR', amount: 3 },
   { id: 'monzo-20261126-sh', paidAt: '2026-11-26', sourceName: 'HANCOCK AJ&SP', amount: 1 },
   { id: 'monzo-20261125-sh-2', paidAt: '2026-11-25', sourceName: 'HANCOCK AJ&SP', amount: 1 },
   { id: 'monzo-20261125-sh-1', paidAt: '2026-11-25', sourceName: 'HANCOCK AJ&SP', amount: 1 },
