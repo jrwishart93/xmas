@@ -503,3 +503,54 @@ export async function markCasePaid(member: RequestMemberContext, scnId: string) 
 
   return { amountPaidPence: paidPence };
 }
+
+// One self-declaration covers the exact cases and amounts shown before payment.
+export async function markCasesPaid(member: RequestMemberContext, input: unknown) {
+  if (!Array.isArray(input) || input.length < 2 || input.length > 100) {
+    throw new CaseError('Select between 2 and 100 cases.');
+  }
+  const entries = input.map(item => {
+    if (!isValidDocId(item?.id) || !Number.isSafeInteger(item.amountDuePence) || item.amountDuePence <= 0) {
+      throw new CaseError('Invalid case or amount.');
+    }
+    return { id: String(item.id), amount: Number(item.amountDuePence) };
+  });
+  const ids = entries.map(row => row.id);
+  if (new Set(ids).size !== ids.length) throw new CaseError('Duplicate case.');
+  const db = getAdminDb();
+  const ledger = db.collection('fundLedger').doc();
+  const refs = ids.map(id => scnsCollection().doc(id));
+  return db.runTransaction(async tx => {
+    const snapshots = await tx.getAll(...refs);
+    const payments = snapshots.map((doc, index) => {
+      const scn = doc.data() as ScnData | undefined;
+      if (!scn || scn.accusedUserId !== member.uid) throw new CaseError('Only your own cases can be grouped.', 403);
+      const breakdown = amountDuePence(scn);
+      if (!isPayable(scn) || breakdown.currentAmountPence !== entries[index].amount) {
+        throw new CaseError('A case or amount changed. Refresh and check your Monzo history before paying again.', 409);
+      }
+      return { ref: doc.ref, scn, breakdown };
+    });
+    const total = payments.reduce((sum, row) => sum + row.breakdown.currentAmountPence, 0);
+    if (total % 100 !== 0) throw new CaseError('Monzo links require whole pounds.');
+    const now = FieldValue.serverTimestamp();
+    for (const { ref, scn, breakdown } of payments) {
+      const update: Record<string, unknown> = {
+        status: 'paid', paymentMethod: 'monzo', paymentRecordedBy: member.uid,
+        paidAt: now, amountPaidPence: breakdown.currentAmountPence, paymentGroupId: ledger.id,
+        ...(breakdown.shouldPersistLatePenalty ? { latePenaltyAppliedAt: now } : {}),
+      };
+      releasePendingReservation(tx, scn, update);
+      tx.update(ref, update);
+    }
+    tx.set(db.doc(`teams/${TEAM_ID}`), {
+      confirmedBalancePence: FieldValue.increment(total), updatedAt: now,
+    }, { merge: true });
+    tx.create(ledger, {
+      teamId: TEAM_ID, type: 'payment', amount: total / 100, amountPence: total,
+      userId: member.uid, scnIds: ids, offenceCode: null, createdBy: member.uid,
+      note: 'Combined case payment via Monzo (self-declared)', createdAt: now, updatedAt: now,
+    });
+    return { amountPaidPence: total };
+  });
+}

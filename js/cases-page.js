@@ -152,6 +152,66 @@ function matchesFilter(item) {
   }
 }
 
+function renderCombinedPayment() {
+  const panel = document.getElementById('myFines');
+  const due = state.cases.filter(item => item.canPay && item.amountDuePence > 0).slice(0, 100);
+  const total = due.reduce((sum, item) => sum + item.amountDuePence, 0);
+  panel.hidden = due.length < 2 || total % 100 !== 0;
+  panel.replaceChildren();
+  if (panel.hidden) return;
+
+  const parts = monzoParts(total);
+  const label = money(total);
+  panel.innerHTML = `
+    <p class="eyebrow">Your fines</p>
+    <h2 class="section-header" id="fineTotal">${label} due across ${due.length} cases</h2>
+    <details style="margin:1rem 0">
+      <summary style="cursor:pointer">See included cases</summary>
+      ${due.map(item => `<p style="display:flex;justify-content:space-between;gap:1rem">
+        <span>${escapeHtml(item.clauseTitle)} · ${escapeHtml(formatDate(item.createdAt))}</span>
+        <strong>${money(item.amountDuePence)}</strong>
+      </p>`).join('')}
+    </details>
+    <p class="muted">${parts.length === 1 ? 'Pay these together or use the individual links below.' :
+      `Monzo links cover up to £5. Send each of these ${parts.length} payments once, then confirm the full amount.`}</p>
+    <div class="case-card__actions">
+      ${parts.map((pounds, index) => `<a class="btn case-pay-link" href="${escapeHtml(MONZO_LINKS[pounds])}" target="_blank" rel="noopener noreferrer">${parts.length > 1 ? (index + 1) + ' of ' + parts.length + ' · ' : ''}Pay £${pounds} in Monzo</a>`).join('')}
+      <button type="button" class="btn secondary" data-confirm-group>I’ve paid ${label}</button>
+    </div>
+    <p class="muted">Only confirm after Monzo shows the full amount sent. This marks all included cases paid.</p>
+    <p role="status" hidden></p>`;
+  const button = panel.querySelector('button');
+  const status = panel.querySelector('[role=status]');
+  button.onclick = async () => {
+    if (!window.confirm(`Have you already sent ${label} in Monzo for these ${due.length} cases? This records the payment without sending money.`)) return;
+    button.disabled = true;
+    status.hidden = false;
+    status.textContent = 'Recording payment…';
+    try {
+      await api('/api/cases/combined-payment', {
+        method: 'POST',
+        body: { cases: due.map(({ id, amountDuePence }) => ({ id, amountDuePence })) },
+      });
+    } catch (error) {
+      panel.querySelector('.case-card__actions').hidden = true;
+      panel.querySelector('.case-card__actions').replaceChildren();
+      status.textContent = error.message + ' Reload to check your cases before retrying.';
+      return;
+    }
+    panel.replaceChildren();
+    try {
+      await refresh();
+      const notice = document.createElement('p');
+      notice.className = 'status-chip';
+      notice.setAttribute('role', 'status');
+      notice.textContent = `${label} recorded · ${due.length} cases marked paid`;
+      panel.before(notice);
+    } catch {
+      window.location.reload();
+    }
+  };
+}
+
 function render() {
   const needsYou = state.cases.filter((item) => item.canPlead || item.canPay || (item.canVote && !item.vote?.myVote));
   const needsSection = document.getElementById('needsYouSection');
@@ -178,6 +238,7 @@ function render() {
 
 async function refresh() {
   state = await api('/api/cases');
+  renderCombinedPayment();
   render();
 }
 
@@ -323,6 +384,7 @@ bootProtectedPage(async (ctx) => {
 
   try {
     const [act] = await Promise.all([loadAct(), refresh()]);
+    if (location.hash === '#myFines') document.getElementById('myFines').scrollIntoView({ block: 'start' });
     const targetId = new URLSearchParams(location.search).get('case');
     if (targetId) {
       const card = [...document.querySelectorAll('#caseList [data-case-id]')].find(el => el.dataset.caseId === targetId);

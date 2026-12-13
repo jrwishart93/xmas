@@ -147,6 +147,10 @@ async function loadMemberSummary(ctx) {
   const chip = document.getElementById('dashboardCasesChip');
   if (chip && needs.length) {
     setText('dashboardCasesChipText', `You have ${needs.join(', ')}`);
+    if (summary.casesOwedByMe > 1) {
+      chip.href = '/app/issue/#myFines';
+      setText('dashboardCasesChipText', `Pay ${summary.casesOwedByMe} fines together · ${money(summary.owedByMe)}`);
+    }
     chip.hidden = false;
   }
 
