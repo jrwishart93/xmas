@@ -42,8 +42,24 @@ export async function listDisbursements() {
         createdAt: toMs(data.createdAt),
         createdByName: String(data.createdByName || ''),
       };
-    })
-    .sort((left, right) => String(right.spentOn || '').localeCompare(String(left.spentOn || '')) || (right.createdAt || 0) - (left.createdAt || 0));
+    });
+
+  // Include the statement entry once, even if an admin logs it in Firestore.
+  const christmas = {
+    id: 'monzo-20261021-christmas',
+    description: 'Contribution towards the 2026 work Christmas night out',
+    amountPence: 6300,
+    spentOn: '2026-10-21',
+    createdAt: null,
+    createdByName: '',
+  };
+  const recorded = items.find(item =>
+    item.spentOn === christmas.spentOn && item.amountPence === christmas.amountPence
+  );
+  if (recorded) recorded.description = christmas.description;
+  else items.push(christmas);
+
+  items.sort((left, right) => String(right.spentOn || '').localeCompare(String(left.spentOn || '')) || (right.createdAt || 0) - (left.createdAt || 0));
 
   return {
     items,

@@ -160,7 +160,7 @@ async function loadMemberSummary(ctx) {
 
   const paidInPence = Math.round(Number(getTeamFundsSummary().total || 0) * 100);
   setText('tileFundTitle', `${money(paidInPence - summary.totalSpentPence)} left`);
-  setText('tileFundText', `${money(paidInPence)} paid in, ${money(summary.totalSpentPence)} spent.`);
+  setText('tileFundText', `${money(paidInPence)} paid in, ${money(summary.totalSpentPence)} spent. £63 went towards the 2026 work Christmas night out.`);
   setText('tileTeamTitle', `${summary.memberCount} member${summary.memberCount === 1 ? '' : 's'}`);
 
   const news = document.getElementById('tileNews');

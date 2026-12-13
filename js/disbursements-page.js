@@ -31,7 +31,7 @@ function renderList(items, canManage) {
       </div>
       <span class="spend-item__end">
         <strong class="payment-history__amount spend-item__amount">−${money(item.amountPence)}</strong>
-        ${canManage ? '<button type="button" class="link-button" data-remove>Remove</button>' : ''}
+        ${canManage && item.id !== 'monzo-20261021-christmas' ? '<button type="button" class="link-button" data-remove>Remove</button>' : ''}
       </span>
     </li>
   `).join('');

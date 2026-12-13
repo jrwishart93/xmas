@@ -1,4 +1,5 @@
 const TEAM_MEMBER_DIRECTORY = [
+  { name: 'Kirsty Brown', initials: 'KB', profilePath: '/app/team/' },
   { name: 'Jamie Wishart', initials: 'JW', profilePath: '/app/team/#jamie-wishart' },
   { name: 'Lawrie MacKay', initials: 'LM', profilePath: '/app/team/#lawrie-mackay' },
   { name: 'Chris Beddows', initials: 'CB', profilePath: '/app/team/#chris-beddows' },
@@ -9,6 +10,7 @@ const TEAM_MEMBER_DIRECTORY = [
 ];
 
 export const paymentNameMap = {
+  'Kirsty Brown': 'Kirsty Brown',
   'WISHART JR': 'Jamie Wishart',
   'L MacKay': 'Lawrie MacKay',
   'BEDDOWS C': 'Chris Beddows',
@@ -21,9 +23,13 @@ export const paymentNameMap = {
 export const paymentMemberMap = paymentNameMap;
 
 // Every incoming payment to the team Monzo account, newest first.
-// Source: Monzo data export, 7 October 2026. `sourceName` is the payer name Monzo shows;
-// paymentNameMap links it to a team member.
+// Monzo activity through 26 November 2026. Date-only entries have local IDs.
 export const rawPayments = [
+  { id: 'monzo-20261126-sh', paidAt: '2026-11-26', sourceName: 'HANCOCK AJ&SP', amount: 1 },
+  { id: 'monzo-20261125-sh-2', paidAt: '2026-11-25', sourceName: 'HANCOCK AJ&SP', amount: 1 },
+  { id: 'monzo-20261125-sh-1', paidAt: '2026-11-25', sourceName: 'HANCOCK AJ&SP', amount: 1 },
+  { id: 'monzo-20261102-lm', paidAt: '2026-11-02', sourceName: 'L MacKay', amount: 3 },
+  { id: 'monzo-20261012-kb', paidAt: '2026-10-12', sourceName: 'Kirsty Brown', amount: 1 },
   { id: 'tx_0000BArxA26JG3vjqG3Y1M', paidAt: '2026-09-28T14:36', sourceName: 'Derek Niven', amount: 3 },
   { id: 'tx_0000BACZR55B3rlhLXQtU2', paidAt: '2026-09-08T15:27', sourceName: 'Derek Niven', amount: 2 },
   { id: 'tx_0000B9H7CfPDrFb3ORAnq6', paidAt: '2026-08-11T22:12', sourceName: 'WISHART JR', amount: 1 },
