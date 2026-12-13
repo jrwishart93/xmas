@@ -50,6 +50,26 @@
     </a>
   </section>
 
+  <section class="card p-responsive court-feed" id="courtFeed" aria-labelledby="feedTitle">
+    <div class="court-tools">
+      <div><p class="eyebrow">Kangaroo Court</p><h2 id="feedTitle">Team feed</h2></div>
+      <a class="court-link" href="/app/issue/?mode=report#caseFormTitle">Report a breach</a>
+      <a class="court-link" href="/app/issue/#caseFormTitle">Own up</a>
+      <a class="court-link" href="#dashboardPayPanel">Quick pay ↓</a>
+    </div>
+    <div class="court-tools">
+      <select aria-label="Filter team feed">
+        <option value="all">Latest activity</option><option value="awaiting_plea">Awaiting plea</option>
+        <option value="pleaded_guilty">Admissions &amp; guilty pleas</option>
+        <option value="court">Kangaroo Court</option><option value="mine">Involving me</option>
+      </select>
+      <button type="button" class="btn secondary" data-refresh>Refresh</button>
+    </div>
+    <p class="muted" role="status">Loading activity…</p>
+    <div class="court-stream"></div>
+    <button type="button" class="btn secondary" hidden data-more>Show more cases</button>
+  </section>
+
   <section class="card p-responsive dashboard-quick-payment" aria-label="Quick payment">
     <div id="dashboardPayPanel">
       <!-- Fallback if scripts fail; replaced by the pay panel on load. -->

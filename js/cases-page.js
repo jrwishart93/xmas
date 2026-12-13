@@ -1,3 +1,4 @@
+import { discussion, bindDiscussions } from '/js/case-feed.js';
 import { bootProtectedPage, initIcons } from '/js/app-common.js';
 import { loadAct, flattenClauses } from '/js/act.js';
 import { money, STAGE_LABELS } from '/js/constants.js';
@@ -21,7 +22,7 @@ function stageTone(item) {
 }
 
 function stageLabel(item) {
-  if (item.status === 'paid') return 'Paid';
+  if (item.status === 'paid') return (STAGE_LABELS[item.stage] || item.stage) + ' · Paid';
   return STAGE_LABELS[item.stage] || item.stage;
 }
 
@@ -130,6 +131,7 @@ function caseCard(item, index) {
       <p class="case-card__amount">${escapeHtml(amountLine(item))}</p>
       ${voteBlock(item)}
       ${actionsBlock(item)}
+      ${discussion(item)}
       <p class="case-card__status" role="status" hidden></p>
     </article>
   `;
@@ -317,9 +319,19 @@ bootProtectedPage(async (ctx) => {
   api = createApi(ctx.user);
   document.querySelector('main').addEventListener('click', handleCaseAction);
   initFilters();
+  bindDiscussions(document.querySelector('main'), api, () => state.cases);
 
   try {
     const [act] = await Promise.all([loadAct(), refresh()]);
+    const targetId = new URLSearchParams(location.search).get('case');
+    if (targetId) {
+      const card = [...document.querySelectorAll('#caseList [data-case-id]')].find(el => el.dataset.caseId === targetId);
+      if (card) {
+        card.classList.add('court-selected');
+        card.querySelector('details').open = true;
+        card.scrollIntoView({ block: 'start' });
+      }
+    }
     clauses = flattenClauses(act);
     initForm();
     setMode(new URLSearchParams(window.location.search).get('mode') === 'report' ? 'other' : 'self');

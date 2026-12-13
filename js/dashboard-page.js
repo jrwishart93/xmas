@@ -1,3 +1,4 @@
+import { initFeed } from '/js/case-feed.js';
 import { bootProtectedPage, initIcons, initPreviewGates } from '/js/app-common.js';
 import { renderPayPanel } from '/js/pay-panel.js';
 import { createApi, escapeHtml, formatDate } from '/js/api.js';
@@ -178,6 +179,7 @@ bootProtectedPage(async (ctx) => {
 
 
 
+  initFeed(createApi(ctx.user));
   initPreviewGates();
   initBreachInfoModal();
   const showConfirmFor = initQuickPayConfirmation(ctx);

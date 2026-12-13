@@ -4571,3 +4571,36 @@ a.dashboard-tile:hover {
 .fund-totals strong {display:block;font:800 clamp(1.6rem,6vw,2.7rem) 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
 #fundSpent {margin:.55rem 0 .3rem;font-size:.9rem}
 @media(max-width:540px){.fund-totals {gap:.65rem;justify-content:space-between;font-size:.78rem}}
+
+/* Member case feed */
+.court-feed, .court-post, .court-thread {min-width:0;overflow-wrap:anywhere}
+.court-feed [hidden],.court-feed [role=status]:empty,.court-thread [role=status]:empty {display:none}
+.court-tools,.court-post header,.thread-controls {display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.court-tools {margin-bottom:.85rem}
+.court-tools > div,.court-tools select {margin-right:auto}
+.court-tools :is(p,h2),.court-post h3,.thread-note p {margin:0}
+.court-tools select,.court-thread textarea {max-width:100%;min-width:0;border:1px solid #839cdb55;background:#0c162c;color:#edf3ff;padding:.75rem;border-radius:12px;font:inherit;font-size:16px}
+.court-tools select {flex:1 1 145px}
+.court-stream {display:grid;gap:1rem}
+.court-post {padding:clamp(.85rem,2vw,1.35rem);border-radius:18px;background:linear-gradient(115deg,#17264a,#101a31);border:1px solid #849dd739}
+.court-post header {flex-wrap:nowrap}
+.court-post h3 {font-size:1.08rem;line-height:1.35}
+.court-post small,.court-thread small {color:#b8c6e4;font-size:.8rem}
+.court-avatar {flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#344f9c;color:#fff;font-weight:800}
+.court-story {display:grid;justify-items:start;gap:.5rem;margin:.9rem 0;padding-left:.9rem;border-left:2px solid #819efa}
+.court-story p,.thread-note p {white-space:pre-wrap;line-height:1.5;margin:.25rem 0}
+.court-state,.witness {color:#94f1d4;background:#1a4346;font-size:.78rem;font-weight:700;border-radius:20px;padding:.25rem .6rem}
+.court-state.pending {background:#493621;color:#ffda9e}
+.court-link,.court-thread summary,.thread-note button {color:#bdcfff;font-size:.9rem;font-weight:700;cursor:pointer}
+.court-thread {border-top:1px solid #ffffff22;margin-top:.75rem}
+.court-thread summary {padding:.9rem 0}
+.court-thread textarea {display:block;width:100%;resize:vertical}
+.thread-controls {justify-content:space-between;margin:.6rem 0}
+.thread-controls label {display:flex;align-items:center;gap:.4rem;font-size:.9rem;cursor:pointer}
+.thread-controls input {width:18px;height:18px}
+.thread-note {padding:.85rem;background:#09122999;border-radius:12px;margin-bottom:.6rem}
+.thread-note small {display:block;margin:.4rem 0}
+.thread-note button {background:none;border:none;padding:.55rem 0;color:#ffb3b3}
+.court-selected {outline:2px solid #86abff;scroll-margin-top:90px}
+.court-feed [data-more] {margin-top:1rem}
+@media(min-width:900px){.court-feed {width:min(100%,820px);margin-inline:auto}}
