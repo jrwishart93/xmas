@@ -246,7 +246,7 @@ resetPasswordForm?.addEventListener('submit', async (event) => {
 
   try {
     await requestPasswordReset(email);
-    setStatus('Password reset email sent. Check your inbox.', 'success');
+    setStatus('If an account matches that email, check your inbox and Junk or Spam folder. Use the newest reset email and keep the link private.', 'success');
   } catch (error) {
     setStatus(toAuthMessage(error), 'error');
     shakeForm(resetPasswordForm);

@@ -92,7 +92,7 @@ bootProtectedPage(async (ctx) => {
     if (!ctx.user?.email) return;
     try {
       await requestPasswordReset(ctx.user.email);
-      showStatus('accountStatus', `Reset link sent to ${ctx.user.email}.`);
+      showStatus('accountStatus', `Check the inbox for ${ctx.user.email}, including Junk or Spam. Use the newest reset email and keep the link private.`);
     } catch (error) {
       showStatus('accountStatus', error.message || 'Unable to send the reset email.', true);
     }
