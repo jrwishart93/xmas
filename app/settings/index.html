@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Settings | Team Social Fund</title>
+  <title>Profile | Team Social Fund</title>
   <meta name="description" content="Your Team Social Fund account settings." />
   <meta name="theme-color" content="#0b0f1d" />
   <meta name="application-name" content="Team Social Fund" />
@@ -17,18 +17,30 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="/styles/main.css" />
   <script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  .settings-page {max-width:740px; margin-inline:auto; overflow-wrap:anywhere}
+  .settings-page [hidden] {display:none!important}
+  .portrait-row,.contribution-row {display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+  .portrait-row img,.portrait-row #initials {width:84px;height:84px;border-radius:50%;object-fit:cover;background:#263857;color:white;display:grid;place-items:center;font-size:1.6rem;font-weight:700}
+  .portrait-row button {margin:.25rem 0}
+  .contribution-row {justify-content:space-between; padding:.85rem 0; border-bottom:1px solid #8796ac42; font-variant-numeric:tabular-nums}
+  #paidTotal {font-size:2rem;font-weight:750;letter-spacing:-.04em}
+  .settings-page summary {cursor:pointer;font-weight:600;padding:1rem 0}
+  .settings-page input {font-size:16px;min-width:0}
+  .settings-page .btn {white-space:normal}
+</style>
 </head>
 <body>
 <header class="site-header">
   <div class="site-shell header-row">
-    <h1 class="section-header"><i data-lucide="settings" class="icon"></i>Settings</h1>
+    <h1 class="section-header"><i data-lucide="user-round" class="icon"></i>Profile</h1>
     <nav aria-label="App navigation" class="site-nav">
       <a href="/app/dashboard/" class="nav-link"><i data-lucide="bar-chart-3" class="icon"></i>Dashboard</a>
       <a href="/app/leaderboard/" class="nav-link"><i data-lucide="trophy" class="icon"></i>Leaderboard</a>
       <a href="/app/issue/" class="nav-link"><i data-lucide="gavel" class="icon"></i>Issue</a>
       <a href="/app/disbursements/" class="nav-link"><i data-lucide="wallet" class="icon"></i>Disbursements</a>
       <a href="/act/" class="nav-link"><i data-lucide="scroll-text" class="icon"></i>Act</a>
-      <a href="/app/settings/" class="nav-link" aria-current="page"><i data-lucide="settings" class="icon"></i>Settings</a>
+      <a href="/app/profile/" class="nav-link" aria-current="page"><i data-lucide="user-round" class="icon"></i>Profile</a>
       <a href="#" id="logoutLink" class="nav-link"><i data-lucide="x-circle" class="icon"></i>Logout</a>
     </nav>
   </div>
@@ -36,22 +48,59 @@
 <main class="site-shell with-fixed-header settings-page">
   <section class="card p-responsive" aria-labelledby="profileTitle">
     <h2 class="section-header" id="profileTitle"><i data-lucide="user" class="icon"></i>Your profile</h2>
-    <form id="profileForm" class="case-form" novalidate>
+    <p id="loading" role="status">Loading your profile…</p>
+    <form id="profileForm" class="case-form" hidden>
+      <div class="portrait-row">
+        <span id="initials"></span><img hidden id="portrait" alt="Profile picture">
+        <div>
+          <input hidden type="file" id="picture" accept="image/jpeg,image/png,image/webp">
+          <button class="btn secondary" type="button" id="choosePhoto">Choose photo</button>
+          <button class="btn secondary" type="button" hidden id="clearPhoto">Remove</button>
+        </div>
+      </div>
+      <label class="case-form__field">Username
+        <input required id="username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{2,23}" autocomplete="username" autocapitalize="none" aria-describedby="handleHint">
+      </label>
+      <small id="handleHint" class="muted">Use 3–24 letters, digits, dots, underscores or hyphens. Start with a letter or digit. Keep using your email to log in.</small>
+      <label class="case-form__field">Nickname (optional)
+        <input id="nickname" maxlength="40" autocomplete="nickname">
+      </label>
       <label class="case-form__field">Display name
         <input id="profileName" type="text" minlength="2" maxlength="60" autocomplete="name" required />
       </label>
       <p class="muted">This is the name the team sees on cases and votes.</p>
-      <button type="submit" class="btn btn-responsive" id="profileSubmit"><i data-lucide="save" class="icon icon-btn"></i>Save name</button>
+      <button type="submit" class="btn btn-responsive" id="profileSubmit"><i data-lucide="save" class="icon icon-btn"></i>Save profile</button>
       <p class="case-form__status" id="profileStatus" role="status" hidden></p>
     </form>
   </section>
 
+  <section class="card p-responsive" aria-labelledby="paymentsTitle">
+    <h2 class="section-header" id="paymentsTitle"><i data-lucide="wallet" class="icon"></i>My contributions</h2>
+    <div id="paidTotal">—</div>
+    <p id="paymentNote" class="muted"></p>
+    <div id="historyRows"></div>
+    <details>
+      <summary>My app payment records</summary>
+      <p class="muted">These may also appear on the bank statement, so they’re listed separately and excluded from the total above.</p>
+      <div id="appRows" role="status">Loading…</div>
+    </details>
+  </section>
   <section class="card p-responsive" aria-labelledby="accountTitle">
     <h2 class="section-header" id="accountTitle"><i data-lucide="shield" class="icon"></i>Account</h2>
     <dl class="settings-details">
       <div><dt>Email</dt><dd id="accountEmail">—</dd></div>
       <div><dt>Role</dt><dd id="accountRole">—</dd></div>
     </dl>
+    <details>
+      <summary>Change password</summary>
+      <form id="passwordForm" class="case-form">
+        <input type="email" hidden autocomplete="username" id="loginEmail">
+        <label class="case-form__field">Current password<input type="password" id="current" autocomplete="current-password" required></label>
+        <label class="case-form__field">New password (at least 8 characters)<input type="password" id="newPass" minlength="8" autocomplete="new-password" required></label>
+        <label class="case-form__field">Confirm new password<input type="password" id="repeatPass" minlength="8" autocomplete="new-password" required></label>
+        <button class="btn" type="submit">Update password</button>
+      </form>
+    </details>
     <div class="case-card__actions">
       <button type="button" class="btn secondary" id="resetPassword"><i data-lucide="key-round" class="icon icon-btn"></i>Email me a password reset link</button>
       <button type="button" class="btn danger" id="settingsLogout"><i data-lucide="log-out" class="icon icon-btn"></i>Log out</button>

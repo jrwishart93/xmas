@@ -211,7 +211,8 @@ export { assertTeamMembership };
 export function requireAuth({ onReady }) {
   onAuthStateChanged(auth, async (user) => {
     if (!user) {
-      window.location.href = '/';
+      window.location.href = /^\/app\/(profile|settings)\/?$/.test(location.pathname)
+        ? '/login/?return=profile' : '/';
       return;
     }
 

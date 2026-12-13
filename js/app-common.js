@@ -130,7 +130,10 @@ function renderSessionPill(meta, ctx) {
   let pill = meta.querySelector('.app-session-pill');
 
   if (!pill) {
-    pill = document.createElement('div');
+    pill = document.createElement('a');
+    pill.href = '/app/profile/';
+    pill.setAttribute('aria-label', 'My profile');
+    pill.style.textDecoration = 'none';
     pill.className = 'app-session-pill';
     meta.appendChild(pill);
   }

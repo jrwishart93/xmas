@@ -14,7 +14,8 @@ const resetEmailInput = resetPasswordForm?.querySelector('input[name="email"]');
 const backToSignInButton = document.querySelector('[data-back-to-sign-in]');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DASHBOARD_PATH = '/app/dashboard/';
+const DASHBOARD_PATH = new URLSearchParams(location.search).get('return') === 'profile'
+  ? '/app/profile/' : '/app/dashboard/';
 let authSubmissionInFlight = false;
 
 initMobileNav();
