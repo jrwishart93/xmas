@@ -1,3 +1,4 @@
+import { createApi } from '/js/api.js';
 import { bootProtectedPage, initIcons } from '/js/app-common.js';
 import {
   formatFunds,
@@ -33,57 +34,75 @@ function formatMonth(paidAt) {
 }
 
 
-function renderGrowthChart(container, history) {
-  if (!container) return;
-  const chronological = [...history].reverse();
-  if (chronological.length < 2) {
-    container.hidden = true;
+async function renderGrowthChart(user, history, total) {
+  const chart = document.getElementById('fundChart');
+  const collected = document.getElementById('leaderboardTotalFunds');
+  const balance = document.getElementById('fundBalance');
+  const spent = document.getElementById('fundSpent');
+  const pounds = pence => formatFunds(pence / 100);
+  const gross = Math.round(total * 100);
+  collected.textContent = pounds(gross);
+
+  let spending;
+  try {
+    spending = await createApi(user)('/api/disbursements');
+    if (!Number.isInteger(spending.totalSpentPence) || !Array.isArray(spending.items)) throw new Error();
+  } catch {
+    spent.textContent = 'Spending unavailable. Refresh to check the balance.';
     return;
   }
+  const net = gross - spending.totalSpentPence;
+  balance.textContent = pounds(net);
+  spent.textContent = pounds(spending.totalSpentPence) + ' spent on team activities';
+  chart.setAttribute('aria-label', 'Total collected ' + pounds(gross) + ', current balance ' + pounds(net));
 
-  const width = 320;
-  const height = 110;
-  const pad = 8;
-  const firstTime = new Date(chronological[0].paidAt).getTime();
-  const lastTime = new Date(chronological[chronological.length - 1].paidAt).getTime();
-  const span = Math.max(1, lastTime - firstTime);
+  const events = [
+    ...history.map(row => ({ date: row.paidAt, income: Math.round(row.amount * 100), cost: 0 })),
+    ...spending.items.map(row => ({ date: row.spentOn || row.createdAt, income: 0, cost: row.amountPence })),
+  ].map(row => ({ ...row, time: new Date(row.date).getTime() })).sort((a, b) => a.time - b.time);
+  if (!events.length || events.some(row => !row.date || !Number.isFinite(row.time))) return;
 
-  let running = 0;
-  const points = chronological.map((payment) => {
-    running += payment.amount;
-    return { time: new Date(payment.paidAt).getTime(), total: running };
+  let paid = 0;
+  let used = 0;
+  const points = events.map(row => {
+    paid += row.income;
+    used += row.cost;
+    return { time: row.time, paid, left: paid - used };
   });
-  const maxTotal = running || 1;
-  const x = (time) => pad + ((time - firstTime) / span) * (width - pad * 2);
-  const y = (total) => height - pad - (total / maxTotal) * (height - pad * 2);
+  if (paid !== gross || paid - used !== net) return;
 
-  // Step line: the balance holds flat until the next payment lands.
-  let line = `M ${x(points[0].time).toFixed(1)} ${y(0).toFixed(1)}`;
-  points.forEach((point, index) => {
-    const px = x(point.time).toFixed(1);
-    const previousTotal = index === 0 ? 0 : points[index - 1].total;
-    line += ` L ${px} ${y(previousTotal).toFixed(1)} L ${px} ${y(point.total).toFixed(1)}`;
-  });
-  const last = points[points.length - 1];
-  const area = `${line} L ${x(last.time).toFixed(1)} ${height - pad} L ${x(points[0].time).toFixed(1)} ${height - pad} Z`;
+  const first = points[0].time;
+  const last = points[points.length - 1].time;
+  const minimum = Math.min(0, ...points.map(point => point.left));
+  const y = value => 102 - 94 * (value - minimum) / Math.max(1, gross - minimum);
+  const x = time => 8 + 294 * (time - first) / Math.max(1, last - first);
+  const line = key => 'M 4 ' + y(0) + points.map(point =>
+    ' H ' + x(point.time) + ' V ' + y(point[key])).join('') + ' H 312';
 
-  container.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="fundChartArea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="rgba(91,122,255,0.45)" />
-          <stop offset="1" stop-color="rgba(91,122,255,0)" />
-        </linearGradient>
-      </defs>
-      <path class="fund-chart__area" d="${area}" fill="url(#fundChartArea)" />
-      <path class="fund-chart__line" d="${line}" fill="none" pathLength="1" />
+  chart.innerHTML = `
+    <svg viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 4 ${y(0)} H 316" stroke="#ffffff38"/>
+      <path d="${line('paid')}" fill="none" stroke="#94aaff" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      <path d="${line('left')}" fill="none" stroke="#84f1cc" stroke-width="2.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+      <circle cx="312" cy="${y(gross)}" r="3" fill="#94aaff"/>
+      <circle cx="312" cy="${y(net)}" r="3" fill="#84f1cc"/>
     </svg>
-    <span class="fund-chart__dot" style="left:${((x(last.time) / width) * 100).toFixed(2)}%;top:${y(last.total).toFixed(1)}px"></span>
-    <div class="fund-chart__axis muted">
-      <span>${escapeHtml(formatPaidAt(chronological[0].paidAt))}</span>
-      <span>${escapeHtml(formatPaidAt(chronological[chronological.length - 1].paidAt))}</span>
-    </div>
-  `;
+    <div class="fund-chart__axis muted"><span>${formatPaidAt(first)}</span><span>${formatPaidAt(last)}</span></div>`;
+  chart.hidden = false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const graph = chart.querySelector('svg');
+  const start = performance.now();
+  function draw(now) {
+    const progress = Math.min(1, Math.max(0, (now - start) / 1600));
+    graph.style.clipPath = 'inset(0 ' + (100 * (1 - progress)) + '% 0 0)';
+    const visible = points.filter(point => x(point.time) <= 320 * progress);
+    const current = visible[visible.length - 1] || { paid: 0, left: 0 };
+    collected.textContent = pounds(current.paid);
+    balance.textContent = pounds(current.left);
+    spent.textContent = pounds(current.paid - current.left) + ' spent on team activities';
+    if (progress < 1) requestAnimationFrame(draw);
+  }
+  draw(start);
 }
 
 function renderStandings(container, sortedFunds, summary) {
@@ -166,12 +185,11 @@ function renderHistory({ list, filters, count }, history, sortedFunds) {
   draw();
 }
 
-bootProtectedPage(async () => {
+bootProtectedPage(async ({ user }) => {
   const sortedFunds = getSortedTeamFunds();
   const summary = getTeamFundsSummary();
   const history = getPaymentHistory();
 
-  document.getElementById('leaderboardTotalFunds').textContent = formatFunds(summary.total);
   document.getElementById('leaderboardContributorCount').textContent = String(summary.paidCount);
   document.getElementById('leaderboardPaymentCount').textContent = String(summary.totalPayments);
   document.getElementById('leaderboardSummaryTotal').textContent = formatFunds(summary.total);
@@ -181,7 +199,7 @@ bootProtectedPage(async () => {
     ? `${summary.totalPayments} payments from ${summary.paidCount} people • latest ${formatPaidAt(latest.paidAt)}`
     : 'No payments yet.';
 
-  renderGrowthChart(document.getElementById('fundChart'), history);
+  renderGrowthChart(user, history, summary.total);
   renderPayPanel(document.getElementById('payPanel'));
   renderStandings(document.getElementById('rows'), sortedFunds, summary);
   renderHistory(

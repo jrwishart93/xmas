@@ -4562,3 +4562,12 @@ a.dashboard-tile:hover {
 .protected-app :is(input,button,select,a,[id]) {scroll-margin-block:78px 110px}
 .protected-app .dashboard-hero-copy #dashboardIdentity {white-space:normal;overflow-wrap:anywhere}
 .member-header .member-shortcuts .icon {width:16px;height:16px}
+
+.fund-totals {display:flex;flex-wrap:wrap;gap:1rem 3rem;font-weight:700;font-size:.86rem}
+.fund-totals > div:first-child {color:#aebfff}
+.fund-totals > div:last-child {color:#84f1cc}
+.fund-totals span::before {content:"";display:inline-block;width:1rem;margin-right:.4rem;vertical-align:middle;border-top:3px solid}
+.fund-totals > div:last-child span::before {border-top-style:dashed}
+.fund-totals strong {display:block;font:800 clamp(1.6rem,6vw,2.7rem) 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+#fundSpent {margin:.55rem 0 .3rem;font-size:.9rem}
+@media(max-width:540px){.fund-totals {gap:.65rem;justify-content:space-between;font-size:.78rem}}
