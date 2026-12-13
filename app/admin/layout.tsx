@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 
+import Script from "next/script";
 import AdminNav from "@/app/admin/AdminNav";
 import styles from "@/app/admin/admin.module.css";
 import { requireAdminPageAccess } from "@/lib/adminAccess";
@@ -42,6 +43,8 @@ export default async function AdminLayout({
             <span className={styles.sessionBadge}>Admin</span>
             <strong>{admin.displayName}</strong>
             <span>{admin.email || admin.uid}</span>
+            <button type="button" id="adminSwitch" className={styles.portalLink}>Switch account</button>
+            <Script type="module" src="/js/admin-switch.js" />
           </div>
         </header>
 

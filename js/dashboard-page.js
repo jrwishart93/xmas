@@ -181,7 +181,7 @@ bootProtectedPage(async (ctx) => {
   const email = ctx.user?.email || 'Signed-in account';
 
   setText('dashboardGreeting', `Welcome back, ${displayName}`);
-  setText('dashboardIdentity', 'Pay into the team fund below, or see who’s paid on the leaderboard.');
+  setText('dashboardIdentity', `Signed in as ${email} · ${roleLabel}`);
   setText('dashboardStatusText', 'Secure session active');
   setText('dashboardUserName', displayName);
   setText('dashboardEmail', email);

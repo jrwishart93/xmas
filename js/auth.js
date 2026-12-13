@@ -36,12 +36,13 @@ function clearLegacySessionCookie() {
   document.cookie = 'stf_session=; path=/; max-age=0; samesite=lax';
 }
 
-async function clearServerSession() {
+async function clearServerSession(strict = false) {
   clearLegacySessionCookie();
-  await fetch('/api/auth/session', {
+  const response = await fetch('/api/auth/session', {
     method: 'DELETE',
     credentials: 'same-origin',
   }).catch(() => null);
+  if (strict && !response?.ok) throw new Error('Unable to end the server session.');
 }
 
 async function syncServerSessionSafely(user) {
@@ -198,11 +199,38 @@ export async function requestPasswordReset(email) {
   await sendPasswordResetEmail(auth, email);
 }
 
+// Recheck the current account when Back restores a page from memory.
+window.addEventListener('pageshow', event => {
+  if (event.persisted) window.location.reload();
+});
+
+let leaving = false;
+
 export async function logout() {
+  if (leaving) return;
+  leaving = true;
   try {
+    await auth.authStateReady();
+    await clearServerSession(true);
     await signOut(auth);
-  } finally {
-    await clearServerSession();
+  } catch (error) {
+    leaving = false;
+    throw error;
+  }
+}
+
+export async function leaveAccount(button, switching = false) {
+  if (leaving) return;
+  button.setAttribute('aria-disabled', 'true');
+  const label = button.textContent;
+  button.textContent = 'Signing out…';
+  try {
+    await logout();
+    window.location.replace(switching ? '/login/?switch=1' : '/login/');
+  } catch {
+    button.removeAttribute('aria-disabled');
+    button.textContent = label;
+    alert('Sign-out did not finish. Check your connection and try again before handing over this device.');
   }
 }
 
@@ -210,6 +238,7 @@ export { assertTeamMembership };
 
 export function requireAuth({ onReady }) {
   onAuthStateChanged(auth, async (user) => {
+    if (leaving) return;
     if (!user) {
       window.location.href = /^\/app\/(profile|settings)\/?$/.test(location.pathname)
         ? '/login/?return=profile' : '/';

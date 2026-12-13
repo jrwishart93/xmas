@@ -52,7 +52,7 @@ const analytics = (await isSupported().catch(() => false))
   ? getAnalytics(app)
   : null;
 
-await setPersistence(auth, browserLocalPersistence);
+// Firebase restores the persistence selected at sign-in.
 
 export {
   app,

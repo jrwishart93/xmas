@@ -264,3 +264,15 @@ tabButtons.forEach((button) => {
 });
 
 setActiveTab('sign-in');
+
+
+if (new URLSearchParams(location.search).get('switch') === '1') {
+  signInForm.reset();
+  signInForm.elements.namedItem('remember').checked = false;
+  const email = signInForm.elements.namedItem('email');
+  email.value = '';
+  signInForm.elements.namedItem('password').value = '';
+  email.focus();
+  setStatus('Enter the other account’s email and password. Select “Keep me signed in” to remember it on this device.', 'success');
+  history.replaceState(null, '', location.pathname);
+}

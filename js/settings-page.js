@@ -1,5 +1,5 @@
 import { bootProtectedPage } from '/js/app-common.js';
-import { logout, requestPasswordReset } from '/js/auth.js';
+import { leaveAccount, requestPasswordReset } from '/js/auth.js';
 import { createApi } from '/js/api.js';
 
 function showStatus(id, message, isError = false) {
@@ -98,13 +98,7 @@ bootProtectedPage(async (ctx) => {
     }
   });
 
-  document.getElementById('settingsLogout').addEventListener('click', async () => {
-    try {
-      await logout();
-    } finally {
-      window.location.href = '/login/';
-    }
-  });
+  el('settingsLogout').onclick = event => leaveAccount(event.currentTarget);
 
   api('/api/me/payments').then(({ payments }) => {
     if (payments.length) drawRows(el('appRows'), payments);

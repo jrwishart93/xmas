@@ -1,4 +1,4 @@
-import { logout, requireAuth } from '/js/auth.js';
+import { leaveAccount, requireAuth } from '/js/auth.js';
 import { PREVIEW_MODE, UNDER_CONSTRUCTION_PATH } from '/js/config.js';
 import { getMemberActiveSection, getVisibleMemberNavItems } from '/js/nav-config.js';
 
@@ -81,17 +81,7 @@ function wireLogoutLink() {
   logoutLink.addEventListener('click', async (event) => {
     event.preventDefault();
 
-    if (logoutLink.dataset.loading === 'true') return;
-    logoutLink.dataset.loading = 'true';
-    logoutLink.setAttribute('aria-disabled', 'true');
-
-    try {
-      await logout();
-    } catch (error) {
-      console.error('Logout failed, forcing return to home page.', error);
-    } finally {
-      window.location.href = '/';
-    }
+    await leaveAccount(logoutLink);
   });
 }
 
@@ -317,6 +307,10 @@ export function bootProtectedPage(onReady) {
   requireAuth({
     onReady: async (ctx) => {
       enhanceProtectedChrome(ctx);
+      document.querySelectorAll('[data-switch-account]').forEach(button => {
+        button.disabled = false;
+        button.onclick = () => leaveAccount(button, true);
+      });
       initPreviewNavigation();
       showPreviewModeIndicator();
       initMobileNav();
