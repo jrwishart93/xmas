@@ -3697,7 +3697,7 @@ textarea:focus {
 
 .pay-panel__amounts {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
@@ -4063,6 +4063,7 @@ textarea:focus {
   }
 
   .pay-panel__amounts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.35rem;
   }
 }
@@ -4604,3 +4605,8 @@ a.dashboard-tile:hover {
 .court-selected {outline:2px solid #86abff;scroll-margin-top:90px}
 .court-feed [data-more] {margin-top:1rem}
 @media(min-width:900px){.court-feed {width:min(100%,820px);margin-inline:auto}}
+
+@media (max-width: 540px) {
+  .pay-panel__amounts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pay-panel__chip { min-width: 0; padding-inline: 0; font-size: 1rem; }
+}

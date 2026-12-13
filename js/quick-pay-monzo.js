@@ -3,11 +3,18 @@
 // This module is intentionally temporary while TrueLayer/Open Banking is integrated.
 
 export const MONZO_LINKS = {
-  1: 'https://monzo.com/pay/r/team-funds_aRlKSNC7qhSOwp?from_qr=true',
-  2: 'https://monzo.com/pay/r/team-funds_CPB94nTOohBqbA?from_qr=true',
-  3: 'https://monzo.com/pay/r/team-funds_y4u0pUaquscHIr?from_qr=true',
-  4: 'https://monzo.com/pay/r/team-funds_gULPWd7vCdIgI0?from_qr=true',
-  5: 'https://monzo.com/pay/r/team-funds_ic1AXddsyKMpjz?from_qr=true',
+  1: 'https://monzo.com/pay/r/team-funds_Sfl4w1xb6NgxMs',
+  2: 'https://monzo.com/pay/r/team-funds_FSLQqaiBTfCpeT',
+  3: 'https://monzo.com/pay/r/team-funds_PgfvQwb3izU6Xt',
+  4: 'https://monzo.com/pay/r/team-funds_3t3LtNob0s573N',
+  5: 'https://monzo.com/pay/r/team-funds_1vJF1OfiAVHJym',
+  6: 'https://monzo.com/pay/r/team-funds_eLms15K2ZeMvDD',
+  7: 'https://monzo.com/pay/r/team-funds_m97fOiL8nrWIAs',
+  8: 'https://monzo.com/pay/r/team-funds_lgbxzMNSOBHUsF',
+  9: 'https://monzo.com/pay/r/team-funds_PWBxtZUDvsDs0I',
+  10: 'https://monzo.com/pay/r/team-funds_lWZoeP7sTtC4BQ',
+  11: 'https://monzo.com/pay/r/team-funds_z1ErzQ4FLksGsW',
+  12: 'https://monzo.com/pay/r/team-funds_MrtGQ2HmdfynW6',
 };
 
 // Embedded from data/act.json — update if the Act is amended.
@@ -80,7 +87,7 @@ function buildSelectOptions() {
 }
 
 function buildQuickButtons() {
-  return [1, 2, 3, 4, 5].map((amount) => `
+  return Object.keys(MONZO_LINKS).map(Number).map((amount) => `
     <a
       href="${escapeHtml(MONZO_LINKS[amount])}"
       target="_blank"

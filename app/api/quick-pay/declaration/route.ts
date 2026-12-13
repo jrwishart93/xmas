@@ -5,7 +5,7 @@ import { requireRequestMember, RequestAuthError } from '../../_lib/requestAuth';
 import { TEAM_ID, teamPath } from '../../../../lib/team';
 
 // Valid amounts matching the Monzo quick-pay links on the dashboard (in pence)
-const VALID_AMOUNTS_PENCE = new Set([100, 200, 300, 400, 500]);
+const VALID_AMOUNTS_PENCE = new Set(Array.from({ length: 12 }, (_, i) => (i + 1) * 100));
 
 export async function POST(request: Request) {
   let member;
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   if (!Number.isFinite(rawAmount) || !VALID_AMOUNTS_PENCE.has(rawAmount)) {
     return NextResponse.json(
-      { error: 'Invalid amount. Must be £1, £2, £3, £4, or £5.' },
+      { error: 'Invalid amount. Choose a whole pound amount from £1 to £12.' },
       { status: 400 }
     );
   }

@@ -2,7 +2,7 @@
 // Used on the dashboard and the leaderboard.
 import { MONZO_LINKS, OFFENCES } from '/js/quick-pay-monzo.js';
 
-const AMOUNTS = [1, 2, 3, 4, 5];
+const AMOUNTS = Object.keys(MONZO_LINKS).map(Number);
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({

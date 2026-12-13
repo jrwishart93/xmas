@@ -26,12 +26,12 @@ function stageLabel(item) {
   return STAGE_LABELS[item.stage] || item.stage;
 }
 
-// Monzo links exist for £1–£5, so larger amounts are split across links (e.g. £8 = £5 + £3).
+const maxMonzoPounds = Math.max(...Object.keys(MONZO_LINKS).map(Number));
 function monzoParts(amountPence) {
   let remaining = Math.round(amountPence / 100);
   const parts = [];
   while (remaining > 0) {
-    const chunk = Math.min(5, remaining);
+    const chunk = Math.min(maxMonzoPounds, remaining);
     parts.push(chunk);
     remaining -= chunk;
   }
@@ -100,8 +100,8 @@ function actionsBlock(item) {
   }
 
   if (item.canPay) {
-    monzoParts(item.amountDuePence).forEach((pounds) => {
-      buttons.push(`<a class="btn case-pay-link" href="${escapeHtml(MONZO_LINKS[pounds])}" target="_blank" rel="noopener noreferrer">Pay £${pounds} in Monzo</a>`);
+    monzoParts(item.amountDuePence).forEach((pounds, index, parts) => {
+      buttons.push(`<a class="btn case-pay-link" href="${escapeHtml(MONZO_LINKS[pounds])}" target="_blank" rel="noopener noreferrer">${parts.length > 1 ? (index + 1) + ' of ' + parts.length + ' · ' : ''}Pay £${pounds} in Monzo</a>`);
     });
     buttons.push(`<button type="button" class="btn secondary" data-action="mark-paid">I’ve paid this</button>`);
   } else if (item.canAdminConfirmPaid) {
@@ -113,7 +113,7 @@ function actionsBlock(item) {
 
   if (!buttons.length) return '';
   const payHint = item.canPay && monzoParts(item.amountDuePence).length > 1
-    ? '<p class="muted case-card__hint">Monzo links go up to £5, so this is split into more than one payment.</p>'
+    ? '<p class="muted case-card__hint">Monzo links go up to £12, so this is split into more than one payment.</p>'
     : '';
   return `<div class="case-card__actions">${buttons.join('')}</div>${payHint}`;
 }
@@ -173,7 +173,7 @@ function renderCombinedPayment() {
       </p>`).join('')}
     </details>
     <p class="muted">${parts.length === 1 ? 'Pay these together or use the individual links below.' :
-      `Monzo links cover up to £5. Send each of these ${parts.length} payments once, then confirm the full amount.`}</p>
+      `Monzo links cover up to £12. Send each of these ${parts.length} payments once, then confirm the full amount.`}</p>
     <div class="case-card__actions">
       ${parts.map((pounds, index) => `<a class="btn case-pay-link" href="${escapeHtml(MONZO_LINKS[pounds])}" target="_blank" rel="noopener noreferrer">${parts.length > 1 ? (index + 1) + ' of ' + parts.length + ' · ' : ''}Pay £${pounds} in Monzo</a>`).join('')}
       <button type="button" class="btn secondary" data-confirm-group>I’ve paid ${label}</button>
