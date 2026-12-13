@@ -4,16 +4,7 @@ import { createApi, escapeHtml, formatDate } from '/js/api.js';
 import { money } from '/js/constants.js';
 import { getTeamFundsSummary } from '/js/team-funds.js';
 
-function initialsFromName(name = '') {
-  const parts = String(name)
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
 
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return 'TS';
-}
 
 function formatRole(role = 'member') {
   return String(role || 'member')
@@ -159,6 +150,8 @@ async function loadMemberSummary(ctx) {
   }
 
   const paidInPence = Math.round(Number(getTeamFundsSummary().total || 0) * 100);
+  setText('balanceValue', money(paidInPence - summary.totalSpentPence));
+  setText('balanceBreakdown', money(paidInPence) + ' in · ' + money(summary.totalSpentPence) + ' spent');
   setText('tileFundTitle', `${money(paidInPence - summary.totalSpentPence)} left`);
   setText('tileFundText', `${money(paidInPence)} paid in, ${money(summary.totalSpentPence)} spent. £63 went towards the 2026 work Christmas night out.`);
   setText('tileTeamTitle', `${summary.memberCount} member${summary.memberCount === 1 ? '' : 's'}`);
@@ -182,14 +175,8 @@ bootProtectedPage(async (ctx) => {
 
   setText('dashboardGreeting', `Welcome back, ${displayName}`);
   setText('dashboardIdentity', `Signed in as ${email} · ${roleLabel}`);
-  setText('dashboardStatusText', 'Secure session active');
-  setText('dashboardUserName', displayName);
-  setText('dashboardEmail', email);
-  const initials = initialsFromName(displayName);
 
-  setText('dashboardRoleBadge', roleLabel);
-  setText('dashboardAvatar', initials);
-  setText('headerProfileAvatar', initials);
+
 
   initPreviewGates();
   initBreachInfoModal();
@@ -200,6 +187,8 @@ bootProtectedPage(async (ctx) => {
   try {
     await loadMemberSummary(ctx);
   } catch (error) {
+    setText('balanceValue', 'Unavailable');
+    setText('tileFundTitle', 'View spending');
     setText('tileCasesTitle', 'Open cases');
     setText('tileCasesText', 'Unable to load your cases right now.');
     console.error(error);

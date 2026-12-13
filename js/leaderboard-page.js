@@ -9,7 +9,6 @@ import {
 } from '/js/team-funds.js';
 import { renderPayPanel } from '/js/pay-panel.js';
 
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -33,22 +32,6 @@ function formatMonth(paidAt) {
   return date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 }
 
-function countUp(node, target) {
-  if (!node) return;
-  if (prefersReducedMotion) {
-    node.textContent = formatFunds(target);
-    return;
-  }
-  const duration = 1100;
-  const start = performance.now();
-  const tick = (now) => {
-    const progress = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    node.textContent = formatFunds(target * eased);
-    if (progress < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
 
 function renderGrowthChart(container, history) {
   if (!container) return;
@@ -188,7 +171,7 @@ bootProtectedPage(async () => {
   const summary = getTeamFundsSummary();
   const history = getPaymentHistory();
 
-  countUp(document.getElementById('leaderboardTotalFunds'), summary.total);
+  document.getElementById('leaderboardTotalFunds').textContent = formatFunds(summary.total);
   document.getElementById('leaderboardContributorCount').textContent = String(summary.paidCount);
   document.getElementById('leaderboardPaymentCount').textContent = String(summary.totalPayments);
   document.getElementById('leaderboardSummaryTotal').textContent = formatFunds(summary.total);

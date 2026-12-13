@@ -76,13 +76,13 @@ export function renderPayPanel(container, { onAmountChosen } = {}) {
     <label class="pay-panel__label" for="payPanelOffence">What’s it for? <span class="muted">(optional)</span></label>
     <select id="payPanelOffence" class="pay-panel__select">${buildOffenceOptions()}</select>
 
-    <div class="pay-panel__amounts" role="radiogroup" aria-label="Amount">
+    <div class="pay-panel__amounts" role="group" aria-label="Amount">
       ${AMOUNTS.map((amount) => `
-        <button type="button" class="pay-panel__chip" role="radio" aria-checked="false" data-amount="${amount}">£${amount}</button>
+        <button type="button" class="pay-panel__chip" aria-pressed="false" data-amount="${amount}">£${amount}</button>
       `).join('')}
     </div>
 
-    <a class="pay-panel__cta" href="${escapeHtml(MONZO_LINKS[1])}" target="_blank" rel="noopener noreferrer" aria-disabled="true">
+    <a class="pay-panel__cta" target="_blank" rel="noopener noreferrer" aria-disabled="true">
       <span class="pay-panel__cta-label">Choose an amount</span>
       <span class="pay-panel__cta-arrow" aria-hidden="true">→</span>
     </a>
@@ -99,9 +99,16 @@ export function renderPayPanel(container, { onAmountChosen } = {}) {
     selectedAmount = amount;
     chips.forEach((chip) => {
       const isSelected = Number(chip.dataset.amount) === amount;
-      chip.setAttribute('aria-checked', String(isSelected));
+      chip.setAttribute('aria-pressed', String(isSelected));
       chip.classList.toggle('is-selected', isSelected);
     });
+    if (!amount) {
+      cta.removeAttribute('href');
+      cta.setAttribute('aria-disabled', 'true');
+      cta.classList.remove('is-ready');
+      ctaLabel.textContent = 'Choose an amount';
+      return;
+    }
     cta.href = MONZO_LINKS[amount];
     cta.removeAttribute('aria-disabled');
     cta.classList.add('is-ready');
@@ -118,6 +125,7 @@ export function renderPayPanel(container, { onAmountChosen } = {}) {
   select.addEventListener('change', () => {
     const offence = OFFENCES.find((item) => item.code === select.value);
     if (offence && MONZO_LINKS[offence.amountGBP]) selectAmount(offence.amountGBP, offence.title);
+    else selectAmount(null);
   });
 
   cta.addEventListener('click', (event) => {

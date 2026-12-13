@@ -28,7 +28,7 @@
       <span class="title">Team Social Fund</span>
     </div>
 
-    <div class="profile-avatar" id="headerProfileAvatar" aria-label="Signed in user initials">JW</div>
+
   </div>
 </header>
 
@@ -41,26 +41,13 @@
         <a class="pay-panel__history-link" href="/app/profile/">My profile &amp; contributions →</a>
         <button type="button" class="btn secondary" data-switch-account disabled>Switch account</button>
       </div>
-      <div class="dashboard-status-strip">
-        <span class="status-chip"><i data-lucide="shield-check" class="icon"></i><span id="dashboardStatusText">Secure session active</span></span>
-        <a class="status-chip status-chip--link" href="/app/issue/" id="dashboardCasesChip" hidden><i data-lucide="bell-ring" class="icon"></i><span id="dashboardCasesChipText"></span></a>
-      </div>
+      <a class="status-chip status-chip--link" href="/app/issue/" id="dashboardCasesChip" hidden><span id="dashboardCasesChipText"></span></a>
     </div>
-
-    <aside class="dashboard-identity-card">
-      <p class="eyebrow">Signed In</p>
-      <div class="dashboard-user-card">
-        <span class="dashboard-user-avatar" id="dashboardAvatar">TS</span>
-        <div>
-          <h2 id="dashboardUserName">Team Member</h2>
-          <p id="dashboardEmail" class="muted">Loading account details...</p>
-        </div>
-      </div>
-      <div class="dashboard-role-row">
-        <span class="badge badge-strong" id="dashboardRoleBadge">Member</span>
-        <span class="muted">Team member</span>
-      </div>
-    </aside>
+    <a href="/app/disbursements/" class="balance-summary">
+      <span>Available balance →</span>
+      <strong id="balanceValue" aria-live="polite">Loading…</strong>
+      <span id="balanceBreakdown">View spending</span>
+    </a>
   </section>
 
   <section class="card p-responsive dashboard-quick-payment" aria-label="Quick payment">
@@ -84,7 +71,7 @@
       <button type="button" id="quickPayConfirmBtn" class="btn">
         Confirm payment sent
       </button>
-      <p id="quickPayConfirmStatus" class="dashboard-quick-payment-confirm-status" hidden></p>
+      <p role="status" id="quickPayConfirmStatus" class="dashboard-quick-payment-confirm-status" hidden></p>
     </div>
 
     <section class="dashboard-whats-coming" aria-label="Breach reporting">
@@ -146,7 +133,7 @@
 
     <a class="card p-responsive dashboard-tile" href="/app/disbursements/">
       <p class="eyebrow">Fund</p>
-      <h2 class="section-header"><i data-lucide="wallet" class="icon"></i><span id="tileFundTitle">£0.00 left</span></h2>
+      <h2 class="section-header"><i data-lucide="wallet" class="icon"></i><span id="tileFundTitle">Loading balance…</span></h2>
       <p class="muted" id="tileFundText">&nbsp;</p>
     </a>
 
